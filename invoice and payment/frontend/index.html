@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvoicePro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon" aria-hidden="true">₹</span>
+            <span class="brand-name">InvoicePro</span>
+        </div>
+
+        <nav aria-label="Main">
+            <button class="nav-link active" data-page="dashboard">Dashboard</button>
+            <button class="nav-link" data-page="invoices">Invoices <span class="count" id="nav-invoices"></span></button>
+            <button class="nav-link" data-page="payments">Payments</button>
+            <button class="nav-link" data-page="customers">Customers</button>
+        </nav>
+
+        <p class="sidebar-bottom">InvoicePro © 2026</p>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h1 id="page-title">Dashboard</h1>
+            <div class="topbar-actions">
+                <button class="secondary-btn" data-action="new-payment">Record payment</button>
+                <button class="primary-btn" data-action="new-invoice">New invoice</button>
+            </div>
+        </header>
+
+        <div class="offline" id="offline" role="alert" hidden>
+            <p><strong>Can't reach the server.</strong> Start the backend with <code>uvicorn main:app --reload</code>, then try again.</p>
+            <button class="secondary-btn" data-action="retry">Try again</button>
+        </div>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+
+            <div class="statement">
+                <div class="statement-figure statement-main">
+                    <span>Still to collect</span>
+                    <strong id="total-outstanding">₹0.00</strong>
+                    <small id="overdue-note">&nbsp;</small>
+                </div>
+                <div class="statement-figure">
+                    <span>Collected</span>
+                    <strong id="total-collected" class="money-in">₹0.00</strong>
+                </div>
+                <div class="statement-figure">
+                    <span>Billed</span>
+                    <strong id="total-billed">₹0.00</strong>
+                </div>
+                <div class="meter" id="meter" role="img"><i></i></div>
+                <p class="meter-caption">
+                    <span id="meter-text"></span>
+                    <span><span id="total-invoices">0</span> invoices, <span id="total-customers">0</span> customers</span>
+                </p>
+            </div>
+
+            <div class="split">
+                <div class="sheet">
+                    <div class="sheet-heading">
+                        <h2>Recent invoices</h2>
+                        <button class="link-btn" data-action="go" data-target="invoices">View all</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>Invoice</th><th>Customer</th><th class="num">Amount</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="recent-invoices">
+                                <tr><td colspan="4" class="empty">Loading invoices…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="sheet">
+                    <div class="sheet-heading"><h2>Who owes you</h2></div>
+                    <ul class="debtors" id="debtors"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- INVOICES -->
+        <section id="invoices" class="page">
+            <div class="sheet">
+                <div class="toolbar">
+                    <div class="filters" id="invoice-filters" role="group" aria-label="Filter by status">
+                        <button data-filter="all" aria-pressed="true">All</button>
+                        <button data-filter="unpaid" aria-pressed="false">Unpaid</button>
+                        <button data-filter="partially_paid" aria-pressed="false">Partly paid</button>
+                        <button data-filter="overdue" aria-pressed="false">Overdue</button>
+                        <button data-filter="paid" aria-pressed="false">Paid</button>
+                        <button data-filter="cancelled" aria-pressed="false">Cancelled</button>
+                    </div>
+                    <input type="search" id="invoice-search" placeholder="Search number or customer" aria-label="Search invoices">
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice</th><th>Customer</th><th>Date</th><th>Due</th>
+                                <th class="num">Total</th><th class="num">Paid</th><th class="num">Balance</th>
+                                <th>Status</th><th><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoices-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAYMENTS -->
+        <section id="payments" class="page">
+            <div class="sheet">
+                <div class="toolbar">
+                    <h2>Payment history</h2>
+                    <input type="search" id="payment-search" placeholder="Search invoice, method or reference" aria-label="Search payments">
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Payment</th><th>Date</th><th>Invoice</th><th>Method</th><th>Reference</th><th class="num">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section id="customers" class="page">
+            <div class="sheet">
+                <div class="toolbar">
+                    <input type="search" id="customer-search" placeholder="Search name, email or phone" aria-label="Search customers">
+                    <button class="primary-btn" data-action="new-customer">Add customer</button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th><th>Name</th><th>Contact</th><th>Address</th>
+                                <th class="num">To collect</th><th><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- CUSTOMER FORM -->
+<dialog id="customer-dialog" aria-labelledby="customer-form-title">
+    <form id="customer-form">
+        <header class="dialog-heading">
+            <h2 id="customer-form-title">Add customer</h2>
+            <button type="button" class="link-btn" data-action="close">Close</button>
+        </header>
+        <div class="form-grid">
+            <label>Name <input type="text" id="customer-name" required></label>
+            <label>Email <input type="email" id="customer-email" required></label>
+            <label>Phone <input type="tel" id="customer-phone" required></label>
+            <label>Address <input type="text" id="customer-address" required></label>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="form-actions">
+            <button type="button" class="secondary-btn" id="customer-cancel" data-action="close">Cancel</button>
+            <button type="submit" class="primary-btn" id="customer-submit">Add customer</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- INVOICE FORM -->
+<dialog id="invoice-dialog" class="wide" aria-labelledby="invoice-form-title">
+    <form id="invoice-form">
+        <header class="dialog-heading">
+            <h2 id="invoice-form-title">New invoice</h2>
+            <button type="button" class="link-btn" data-action="close">Close</button>
+        </header>
+        <div class="form-grid">
+            <label>Invoice number <input type="text" id="invoice-number" placeholder="INV-001" required></label>
+            <label>Customer
+                <select id="invoice-customer" required><option value="">Select customer</option></select>
+            </label>
+            <label>Invoice date <input type="date" id="invoice-date" required></label>
+            <label>Due date <input type="date" id="due-date" required></label>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="item-table">
+                <thead>
+                    <tr><th>Item</th><th>Qty</th><th>Unit price (₹)</th><th class="num">Amount</th><th><span class="sr-only">Remove</span></th></tr>
+                </thead>
+                <tbody id="invoice-items"></tbody>
+            </table>
+        </div>
+        <button type="button" class="link-btn" id="add-item-btn">Add item</button>
+
+        <div class="invoice-bottom">
+            <div class="adjustments">
+                <label>Tax (₹) <input type="number" id="invoice-tax" value="0" min="0" step="0.01"></label>
+                <label>Discount (₹) <input type="number" id="invoice-discount" value="0" min="0" step="0.01"></label>
+            </div>
+            <dl class="totals">
+                <div><dt>Subtotal</dt><dd id="subtotal-display">₹0.00</dd></div>
+                <div><dt>Tax</dt><dd id="tax-display">₹0.00</dd></div>
+                <div><dt>Discount</dt><dd id="discount-display">₹0.00</dd></div>
+                <div class="grand"><dt>Total</dt><dd id="total-display">₹0.00</dd></div>
+            </dl>
+        </div>
+
+        <p class="form-error" role="alert"></p>
+        <div class="form-actions">
+            <button type="button" class="secondary-btn" data-action="close">Cancel</button>
+            <button type="submit" class="primary-btn">Create invoice</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- PAYMENT FORM -->
+<dialog id="payment-dialog" aria-labelledby="payment-form-title">
+    <form id="payment-form">
+        <header class="dialog-heading">
+            <h2 id="payment-form-title">Record payment</h2>
+            <button type="button" class="link-btn" data-action="close">Close</button>
+        </header>
+        <div class="form-grid">
+            <label class="span-2">Invoice
+                <select id="payment-invoice" required><option value="">Select invoice</option></select>
+            </label>
+            <label>Amount (₹)
+                <input type="number" id="payment-amount" min="0.01" step="0.01" required>
+            </label>
+            <label>Payment date <input type="date" id="payment-date" required></label>
+            <label>Method
+                <select id="payment-method" required>
+                    <option value="upi">UPI</option>
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="bank_transfer">Bank transfer</option>
+                </select>
+            </label>
+            <label>Reference (optional) <input type="text" id="payment-reference"></label>
+        </div>
+        <button type="button" class="link-btn" id="pay-full" hidden></button>
+        <p class="form-error" role="alert"></p>
+        <div class="form-actions">
+            <button type="button" class="secondary-btn" data-action="close">Cancel</button>
+            <button type="submit" class="primary-btn">Record payment</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- INVOICE VIEW -->
+<dialog id="invoice-detail-panel" class="wide" aria-label="Invoice">
+    <div id="invoice-details"></div>
+</dialog>
+
+<!-- CONFIRM -->
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="form-actions">
+            <button class="secondary-btn" value="no">Keep it</button>
+            <button class="danger-btn" value="yes" id="confirm-yes"></button>
+        </div>
+    </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" popover="manual"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
